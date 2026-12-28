@@ -1,13 +1,11 @@
 import { defineConfig } from "drizzle-kit";
 
-const databaseUrl =
-  process.env.DATABASE_URL ??
-  (process.env.NODE_ENV === "production"
-    ? undefined
-    : "postgresql://postgres:postgres@localhost:5432/hospital_hms");
+const databaseUrl = process.env.DATABASE_URL;
 
 if (!databaseUrl) {
-  throw new Error("Set DATABASE_URL before running database tools in production.");
+  throw new Error(
+    "Set DATABASE_URL before running database tools in production.",
+  );
 }
 
 export default defineConfig({

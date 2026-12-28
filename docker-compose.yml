@@ -1,22 +1,4 @@
 services:
-  postgres:
-    image: postgres:16-alpine
-    container_name: hospital_hms_postgres
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.local}
-      POSTGRES_DB: ${POSTGRES_DB:-hospital_hms}
-    ports:
-      - "127.0.0.1:5432:5432"
-    volumes:
-      - hospital_hms_pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-hospital_hms}"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
   app:
     build:
       context: .
@@ -27,14 +9,7 @@ services:
     restart: unless-stopped
     env_file:
       - .env.local
-    depends_on:
-      postgres:
-        condition: service_healthy
     ports:
       - "127.0.0.1:3000:3000"
     environment:
       NODE_ENV: production
-      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.local}@postgres:5432/${POSTGRES_DB:-hospital_hms}
-
-volumes:
-  hospital_hms_pgdata:

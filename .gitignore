@@ -34,12 +34,22 @@ yarn-error.log*
 .env*
 !.env.example
 
+# local editor and OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+Thumbs.db
+
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-.env.local
-/docs
+
+# private keys and certificates
+*.key
+*.p12
+*.pfx
 privatekey.txt
+/docs

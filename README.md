@@ -8,20 +8,20 @@ Full-stack **Hospital Appointment System (Group A)** built with **Next.js (App R
 
 - **Framework:** Next.js 16 (App Router — Server Components + API Route Handlers)
 - **Language:** TypeScript (strict mode)
-- **Database & ORM:** PostgreSQL 16 + Drizzle ORM (`drizzle-orm`, `postgres`)
+- **Database & ORM:** Neon PostgreSQL + Drizzle ORM (`drizzle-orm`, `postgres`)
 - **Validation:** Zod (`zod`)
 - **Auth Adapter (Group B Contract):** Better Auth (`better-auth`) via `src/lib/rbac.ts`
 - **UI:** Tailwind CSS + Radix/shadcn-style UI primitives + Lucide Icons
-- **Containerization:** Docker Compose (`postgres` + `app`)
+- **Containerization:** Docker Compose (`app`)
 
 ---
 
 ## Local Setup & Commands
 
-### 1. Start PostgreSQL & App with Docker Compose
+### 1. Start the App with Docker Compose
 
-Keep the private settings in `.env.local` (the file is ignored by Git), then
-set `POSTGRES_PASSWORD` to a long, URL-safe random value and `NEXT_PUBLIC_APP_URL`
+Keep the private settings in `.env.local` (the file is ignored by Git), set
+`DATABASE_URL` to the Neon connection string, and set `NEXT_PUBLIC_APP_URL`
 to the app origin before building. Then run:
 
 ```bash
@@ -29,7 +29,7 @@ cd hms
 docker compose --env-file .env.local up -d --build
 ```
 
-Once Postgres is healthy, push the Drizzle schema and run the seed script:
+Push the Drizzle schema and run the seed script against Neon:
 
 ```bash
 docker compose --env-file .env.local exec app npx drizzle-kit push
@@ -39,16 +39,13 @@ docker compose --env-file .env.local exec -e NODE_ENV=development app npm run db
 The seed command is for local/demo data only and refuses to run unless
 `NODE_ENV=development`.
 
-### 2. Local Node.js Development (with Postgres in Docker)
+### 2. Local Node.js Development (with Neon)
 
 ```powershell
 cd hms
 npm install
 
 # Next.js reads local settings from .env.local
-# Start only Postgres in Docker
-docker compose --env-file .env.local up -d postgres
-
 # Drizzle Kit must explicitly load .env.local in PowerShell
 $env:DOTENV_CONFIG_PATH = ".env.local"
 
@@ -126,18 +123,17 @@ instead of copying `.env.local` into the deployment.
 The Better Auth JWT plugin issues short-lived (15-minute) JWTs at
 `/api/auth/token` and publishes signing keys at `/api/auth/jwks`. Push the
 Drizzle schema before using authentication so the auth, verification, JWT, and
-database-backed rate-limit tables exist. For local development:
+database-backed rate-limit tables exist. For local development, the app and Drizzle Kit use `DATABASE_URL` from
+`.env.local`:
 
 ```bash
 npm run db:push
 ```
 
 For production, generate and review a migration, then apply migrations during
-deployment; do not use `db:push` against the production database. The local
-Docker Compose database requires `POSTGRES_PASSWORD`; use a long URL-safe random
-value (for example, hex output from a cryptographic generator) so it can be
-used safely in the database connection URL. Compose binds its database and app
-ports to loopback rather than exposing them to the network.
+deployment; do not use `db:push` against the production database. Docker
+Compose connects directly to Neon using `DATABASE_URL` from `.env.local` and
+binds the app port to loopback.
 
 Create the first production admin from an authorized deployment host; the
 admin-only staff console is available after this bootstrap:

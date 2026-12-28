@@ -2,12 +2,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema";
 
-const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
-const connectionString =
-  process.env.DATABASE_URL ??
-  (process.env.NODE_ENV === "production" && !isBuildPhase
-    ? undefined
-    : "postgresql://postgres:postgres@localhost:5432/hospital_hms");
+const connectionString = process.env.DATABASE_URL;
 
 if (!connectionString) {
   throw new Error("Set DATABASE_URL before starting the production server.");
